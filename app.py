@@ -1622,7 +1622,7 @@ def generate_pdf_dossier(
 
     pdf.set_font("Helvetica", "", 8)
     pdf.set_text_color(30, 41, 59)
-    pdf.multi_cell(0, 4.2, sanitize_pdf_text(fact.get("summary", "No factual summary available.")))
+    pdf.multi_cell(190, 4.2, sanitize_pdf_text(fact.get("summary", "No factual summary available.")))
     pdf.ln(1)
 
     claims = fact.get("claims_checked", [])
@@ -1663,7 +1663,7 @@ def generate_pdf_dossier(
 
     pdf.set_font("Helvetica", "", 8)
     pdf.set_text_color(30, 41, 59)
-    pdf.multi_cell(0, 4.2, sanitize_pdf_text(psy.get("summary", "No psychological manipulation indicators stated.")))
+    pdf.multi_cell(190, 4.2, sanitize_pdf_text(psy.get("summary", "No psychological manipulation indicators stated.")))
     pdf.ln(1)
 
     reasons = psy.get("reasons", [])
@@ -1674,7 +1674,7 @@ def generate_pdf_dossier(
         pdf.set_font("Helvetica", "", 7.5)
         pdf.set_text_color(71, 85, 105)
         for r in reasons[:3]:
-            pdf.multi_cell(0, 3.8, f"-- {sanitize_pdf_text(r)}")
+            pdf.multi_cell(190, 3.8, f"-- {sanitize_pdf_text(r)}")
         pdf.ln(2)
 
     # Dimension 03: Ground Truth Tracing
@@ -1686,7 +1686,7 @@ def generate_pdf_dossier(
 
     pdf.set_font("Helvetica", "", 8)
     pdf.set_text_color(30, 41, 59)
-    pdf.multi_cell(0, 4.2, sanitize_pdf_text(truth.get("real_story", "No alternative origin detected; report may be accurate or unsubstantiated.")))
+    pdf.multi_cell(190, 4.2, sanitize_pdf_text(truth.get("real_story", "No alternative origin detected; report may be accurate or unsubstantiated.")))
     pdf.ln(1)
 
     if truth.get("distortion_mechanism"):
@@ -1750,7 +1750,7 @@ def generate_pdf_dossier(
 
         pdf.set_font("Helvetica", "", 7.5)
         pdf.set_text_color(30, 41, 59)
-        pdf.multi_cell(0, 3.8, sanitize_pdf_text(visual.get("forensic_summary", "")))
+        pdf.multi_cell(190, 3.8, sanitize_pdf_text(visual.get("forensic_summary", "")))
         pdf.ln(2)
 
     # Audio Forensics & Synthetic Voice Audit (Only if audio was attached)
@@ -1773,12 +1773,12 @@ def generate_pdf_dossier(
         if tr_text:
             pdf.set_font("Helvetica", "I", 7)
             pdf.set_text_color(100, 116, 139)
-            pdf.multi_cell(0, 3.4, f"Acoustic Transcript: \"{tr_text[:200]}\"")
+            pdf.multi_cell(190, 3.4, f"Acoustic Transcript: \"{tr_text[:200]}\"")
             pdf.ln(1)
 
         pdf.set_font("Helvetica", "", 7.5)
         pdf.set_text_color(30, 41, 59)
-        pdf.multi_cell(0, 3.8, sanitize_pdf_text(audio_forensics.get("forensic_summary", "")))
+        pdf.multi_cell(190, 3.8, sanitize_pdf_text(audio_forensics.get("forensic_summary", "")))
         pdf.ln(2)
 
     # Citations
@@ -1792,12 +1792,12 @@ def generate_pdf_dossier(
         pdf.set_font("Helvetica", "", 7.5)
         pdf.set_text_color(71, 85, 105)
         for s in sources[:4]:
-            pdf.multi_cell(0, 3.6, f"-- {sanitize_pdf_text(s.get('title'))} : {sanitize_pdf_text(s.get('url'))}")
+            pdf.multi_cell(190, 3.6, f"-- {sanitize_pdf_text(s.get('title'))} : {sanitize_pdf_text(s.get('url'))}")
         pdf.ln(2)
     elif not used_search:
         pdf.set_font("Helvetica", "I", 7)
         pdf.set_text_color(180, 83, 9)
-        pdf.multi_cell(0, 3.5, "FAILSAFE ADVISORY: This assessment was processed using Gemini's internal pretrained neural knowledge base (live search offline). Results should be cross-examined against primary institutional archives.")
+        pdf.multi_cell(190, 3.5, "FAILSAFE ADVISORY: This assessment was processed using Gemini's internal pretrained neural knowledge base (live search offline). Results should be cross-examined against primary institutional archives.")
         pdf.ln(2)
 
     # Concluding Exhibition Banner
