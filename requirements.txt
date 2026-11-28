@@ -2,8 +2,7 @@ streamlit
 google-genai
 google-generativeai
 python-dotenv
-beautifulsoup4
-pillow
 requests
-reportlab
-matplotlib
+beautifulsoup4
+fpdf2
+pillow
