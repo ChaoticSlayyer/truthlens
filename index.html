@@ -8,18 +8,21 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
         :root {
-            --bg-color: #0b0f19;
-            --surface-color: #0f172a;
-            --border-color: #1e293b;
+            --bg-color: #0e1117;
+            --secondary-bg: #262730;
+            --sidebar-bg: #141724;
+            --text-color: #fafafa;
+            --text-secondary: #94a3b8;
             --accent-cyan: #38bdf8;
             --accent-indigo: #818cf8;
             --accent-purple: #c084fc;
-            --text-primary: #f8fafc;
-            --text-muted: #94a3b8;
             --emerald: #10b981;
             --crimson: #ef4444;
             --amber: #f59e0b;
+            --border-color: rgba(255, 255, 255, 0.08);
         }
 
         * {
@@ -28,510 +31,901 @@
             padding: 0;
         }
 
-        body {
+        html, body {
             background-color: var(--bg-color);
-            color: var(--text-primary);
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text-color);
+            font-family: 'Plus Jakarta Sans', sans-serif;
             letter-spacing: -0.01em;
             line-height: 1.6;
             min-height: 100vh;
             display: flex;
         }
 
-        /* Sidebar */
+        code, pre {
+            font-family: 'JetBrains Mono', monospace !important;
+        }
+
+        /* Streamlit Sidebar Style */
         .sidebar {
-            width: 330px;
-            background: #090d16;
-            border-right: 1px solid var(--border-color);
-            padding: 2rem 1.5rem;
+            width: 336px;
+            background: #0e1117;
+            border-right: 1px solid rgba(250, 250, 250, 0.1);
+            padding: 2.5rem 1.25rem 2rem 1.25rem;
             display: flex;
             flex-direction: column;
-            gap: 1.5rem;
+            gap: 1.25rem;
             height: 100vh;
             position: sticky;
             top: 0;
             overflow-y: auto;
+            flex-shrink: 0;
         }
 
-        .sidebar-title {
-            font-size: 1.1rem;
+        .sidebar h3 {
+            font-size: 1.25rem;
             font-weight: 700;
-            color: var(--text-primary);
-            display: flex;
-            align-items: center;
-            gap: 8px;
+            margin-bottom: 0.5rem;
+            color: var(--text-color);
         }
 
-        .sidebar-section {
-            background: rgba(15, 23, 42, 0.6);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 1.25rem;
+        .st-label {
+            font-size: 0.86rem;
+            color: #cbd5e1;
+            margin-bottom: 0.35rem;
+            display: block;
+            font-weight: 500;
         }
 
-        .sidebar-section h4 {
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--text-muted);
-            margin-bottom: 0.75rem;
-        }
-
-        .select-box, .input-text {
+        .st-select {
             width: 100%;
-            background: #0b1120;
-            border: 1px solid var(--border-color);
+            background: #262730;
+            border: 1px solid rgba(255, 255, 255, 0.12);
             border-radius: 8px;
-            color: var(--text-primary);
-            padding: 0.6rem 0.8rem;
-            font-size: 0.9rem;
+            color: white;
+            padding: 0.65rem 0.85rem;
+            font-size: 0.88rem;
             outline: none;
-            margin-bottom: 0.75rem;
+            cursor: pointer;
         }
 
-        .toggle-row {
+        .st-toggle {
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            margin-top: 0.5rem;
-            font-size: 0.85rem;
-            color: var(--text-muted);
+            justify-content: space-between;
+            padding: 0.45rem 0;
+            font-size: 0.88rem;
+            color: #cbd5e1;
+            cursor: pointer;
         }
 
-        /* Main Container */
-        .main-content {
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 42px;
+            height: 22px;
+        }
+
+        .switch input { opacity: 0; width: 0; height: 0; }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #4b5563;
+            transition: .3s;
+            border-radius: 22px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider { background-color: #ff4b4b; }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        .sidebar-divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 0.5rem 0;
+        }
+
+        .sidebar-list {
+            list-style: none;
+            font-size: 0.85rem;
+            line-height: 1.85;
+            color: #94a3b8;
+        }
+
+        .sidebar-list strong {
+            color: #e2e8f0;
+        }
+
+        /* Main Streamlit Block Container */
+        .block-container {
             flex: 1;
-            padding: 3rem 4rem 5rem 4rem;
-            max-width: 1240px;
+            padding: 2.5rem 3.5rem 4rem 3.5rem;
+            max-width: 1220px;
+            margin: 0 auto;
             overflow-y: auto;
         }
 
-        .brand-header {
-            margin-bottom: 2rem;
-        }
-
+        /* Radar Tag */
         .radar-tag {
             display: inline-flex;
             align-items: center;
             gap: 7px;
             background: rgba(56, 189, 248, 0.08);
-            border: 1px solid rgba(56, 189, 248, 0.35);
-            border-radius: 9999px;
+            border: 1px solid rgba(56, 189, 248, 0.22);
             padding: 4px 14px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.75rem;
-            color: var(--accent-cyan);
-            letter-spacing: 0.05em;
+            border-radius: 9999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #38bdf8;
+            letter-spacing: 0.06em;
             text-transform: uppercase;
-            margin-bottom: 1rem;
+            margin-top: 0.5rem;
+            margin-bottom: 0.85rem;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.1);
         }
 
-        .radar-ping {
+        .radar-dot {
             width: 7px;
             height: 7px;
+            background-color: #38bdf8;
             border-radius: 50%;
-            background: var(--accent-cyan);
-            box-shadow: 0 0 8px var(--accent-cyan);
-            animation: pulse 2s infinite;
+            box-shadow: 0 0 10px #38bdf8;
+            animation: pulse 1.8s infinite;
         }
 
         @keyframes pulse {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.4; transform: scale(0.85); }
+            0% { transform: scale(0.9); opacity: 0.8; }
+            50% { transform: scale(1.35); opacity: 1; box-shadow: 0 0 14px #38bdf8; }
+            100% { transform: scale(0.9); opacity: 0.8; }
         }
 
+        /* Brand Title */
         .brand-title {
-            font-size: 2.8rem;
+            font-size: 2.75rem;
             font-weight: 800;
             background: linear-gradient(135deg, #38bdf8 0%, #818cf8 45%, #c084fc 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             letter-spacing: -0.035em;
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.25rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
         }
 
         .brand-subtitle {
-            color: var(--text-muted);
+            color: #94a3b8;
             font-size: 1.05rem;
-            max-width: 800px;
-            margin-bottom: 2rem;
+            margin-bottom: 1.5rem;
         }
 
-        /* Presets Panel */
-        .presets-card {
-            background: rgba(15, 23, 42, 0.7);
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
-            padding: 1.5rem;
-            margin-bottom: 2.5rem;
+        /* Preset Panel (Exact match of Streamlit st-key-preset_panel) */
+        .st-key-preset_panel {
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.55) 0%, rgba(15, 23, 42, 0.28) 100%);
+            border: 1px solid rgba(148, 163, 184, 0.16) !important;
+            border-radius: 16px !important;
+            padding: 1.1rem 1.25rem 0.95rem !important;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 10px 28px rgba(2, 6, 23, 0.28);
         }
 
-        .presets-title {
-            font-size: 0.85rem;
+        .preset-section-title {
+            font-size: 0.78rem;
             font-weight: 700;
+            color: #94a3b8;
             text-transform: uppercase;
             letter-spacing: 0.05em;
-            color: var(--accent-cyan);
-            margin-bottom: 0.25rem;
+            margin-bottom: 4px;
             display: flex;
             align-items: center;
             gap: 6px;
         }
 
-        .presets-grid {
+        .preset-caption {
+            font-size: 0.82rem;
+            color: #64748b;
+            margin-bottom: 12px;
+        }
+
+        .preset-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 0.75rem;
-            margin-top: 1rem;
+            gap: 8px;
+            margin-bottom: 8px;
         }
 
         .preset-btn {
-            background: #131b2e;
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            border-radius: 8px;
-            color: #cbd5e1;
-            padding: 0.75rem 1rem;
-            font-size: 0.85rem;
+            border-radius: 10px;
+            font-size: 0.82rem;
             font-weight: 600;
+            padding: 0.65rem 0.9rem;
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            color: #cbd5e1;
             cursor: pointer;
             text-align: left;
-            transition: all 0.2s ease;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            min-height: 3.1rem;
+            display: flex;
+            align-items: center;
         }
 
         .preset-btn:hover {
-            border-color: var(--accent-cyan);
-            color: var(--text-primary);
-            background: #1e293b;
-            transform: translateY(-1px);
+            background: rgba(56, 189, 248, 0.12);
+            border-color: rgba(56, 189, 248, 0.35);
+            color: #38bdf8;
+            transform: translateY(-1.5px);
+            box-shadow: 0 4px 16px rgba(56, 189, 248, 0.15);
         }
 
-        /* Ingest Panel */
-        .ingest-card {
-            background: var(--surface-color);
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
-            padding: 1.75rem;
-            margin-bottom: 2.5rem;
-        }
-
-        .ingest-card h3 {
-            font-size: 1.15rem;
-            margin-bottom: 1rem;
+        /* Preset Loaded Chip */
+        .preset-loaded-chip {
             display: flex;
             align-items: center;
-            gap: 8px;
-        }
-
-        .textarea-box {
-            width: 100%;
-            height: 120px;
-            background: #0b1120;
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            color: var(--text-primary);
-            padding: 1rem;
-            font-size: 0.95rem;
-            font-family: inherit;
-            outline: none;
-            resize: vertical;
-            margin-bottom: 1.25rem;
-        }
-
-        .textarea-box:focus {
-            border-color: var(--accent-cyan);
-        }
-
-        .btn-analyze {
-            width: 100%;
-            background: linear-gradient(135deg, #0284c7 0%, #6366f1 100%);
-            border: none;
-            border-radius: 10px;
-            color: white;
-            font-size: 1.05rem;
-            font-weight: 700;
-            padding: 1rem;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            box-shadow: 0 4px 20px rgba(2, 132, 199, 0.3);
-        }
-
-        .btn-analyze:hover {
-            filter: brightness(1.15);
-            transform: translateY(-1px);
-            box-shadow: 0 6px 24px rgba(2, 132, 199, 0.45);
-        }
-
-        /* Briefing Results */
-        .results-section {
-            margin-top: 3rem;
-        }
-
-        .section-header {
-            display: flex;
             justify-content: space-between;
-            align-items: center;
+            gap: 10px;
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.38);
+            color: #e2e8f0;
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 0.82rem;
+            font-weight: 650;
+            margin: 0.35rem 0 0.85rem;
+        }
+
+        .preset-loaded-chip code {
+            color: #7dd3fc;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 500;
+        }
+
+        /* Streamlit Tabs Navigation */
+        .stTabs {
             margin-bottom: 1.5rem;
         }
 
-        .metrics-grid {
+        .tab-nav {
+            display: flex;
+            gap: 6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 8px 0 14px 0;
+            margin-bottom: 1.5rem;
+        }
+
+        .tab-btn {
+            border-radius: 9px;
+            padding: 7px 15px;
+            background-color: rgba(255, 255, 255, 0.025);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: #94a3b8;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn.active {
+            background: rgba(56, 189, 248, 0.12) !important;
+            border-color: rgba(56, 189, 248, 0.38) !important;
+            color: #38bdf8 !important;
+        }
+
+        /* Two Column Input Layout */
+        .input-split {
+            display: grid;
+            grid-template-columns: 1.5fr 1.1fr;
+            gap: 1.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .st-textarea {
+            width: 100%;
+            height: 200px;
+            background: #262730;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 8px;
+            color: #fafafa;
+            padding: 0.85rem 1rem;
+            font-family: inherit;
+            font-size: 0.92rem;
+            outline: none;
+            resize: vertical;
+        }
+
+        .st-textarea:focus {
+            border-color: #ff4b4b;
+        }
+
+        .upload-card {
+            background: rgba(38, 39, 48, 0.6);
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 1.25rem;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.84rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            height: 94px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .upload-card:hover {
+            border-color: var(--accent-cyan);
+            color: #e2e8f0;
+        }
+
+        /* Floating Sleek Action Button (Exact Streamlit Primary Button) */
+        .stButtonPrimary {
+            width: 100%;
+            background: linear-gradient(135deg, #0284c7 0%, #4f46e5 50%, #7c3aed 100%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+            padding: 0.85rem 1.6rem;
+            letter-spacing: 0.02em;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 4px 22px rgba(79, 70, 229, 0.38);
+            transition: all 0.25s ease;
+            margin-top: 0.5rem;
+            margin-bottom: 2.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stButtonPrimary:hover {
+            box-shadow: 0 8px 30px rgba(79, 70, 229, 0.6);
+            transform: translateY(-1.5px);
+        }
+
+        /* Executive Forensic Briefing Header */
+        .briefing-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .briefing-header h3 {
+            font-size: 1.45rem;
+            font-weight: 700;
+        }
+
+        .btn-dossier {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.32);
+            color: #34d399;
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.82rem;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Modern Clean Metric Tiles (De-congested 3-column responsive grid) */
+        .metric-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 1.25rem;
-            margin-bottom: 2rem;
+            gap: 1.15rem;
+            margin-bottom: 1.5rem;
         }
 
         .metric-tile {
-            background: var(--surface-color);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 1.5rem;
+            background: linear-gradient(160deg, rgba(30, 41, 59, 0.5) 0%, rgba(15, 23, 42, 0.65) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 16px;
+            padding: 16px 18px;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            min-height: 110px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
             position: relative;
             overflow: hidden;
         }
 
-        .metric-tile::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 3px;
+        .metric-tile:hover {
+            transform: translateY(-2.5px);
+            border-color: rgba(56, 189, 248, 0.4);
+            box-shadow: 0 10px 32px rgba(56, 189, 248, 0.12);
         }
 
-        .tile-fact::before { background: var(--crimson); }
-        .tile-influence::before { background: var(--amber); }
-        .tile-origin::before { background: var(--accent-cyan); }
+        .metric-tile.tl-metric-bar::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), transparent 58%);
+            opacity: 0;
+            transition: opacity 0.25s ease;
+            pointer-events: none;
+        }
+
+        .metric-tile.tl-metric-bar:hover::before { opacity: 1; }
+
+        .metric-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 4px;
+        }
 
         .metric-kicker {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.72rem;
-            color: var(--text-muted);
-            letter-spacing: 0.05em;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            color: #94a3b8;
+        }
+
+        .metric-badge {
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 5px;
+            letter-spacing: 0.04em;
             text-transform: uppercase;
         }
 
-        .metric-headline {
-            font-size: 1.75rem;
-            font-weight: 800;
-            margin: 0.4rem 0;
-        }
-
-        .metric-sub {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-        }
-
-        /* Dossier Tabs */
-        .tab-bar {
-            display: flex;
-            gap: 0.5rem;
-            border-bottom: 1px solid var(--border-color);
-            margin-bottom: 1.5rem;
-        }
-
-        .tab-item {
-            padding: 0.75rem 1.25rem;
-            font-size: 0.9rem;
-            font-weight: 600;
-            color: var(--text-muted);
-            cursor: pointer;
-            border-bottom: 2px solid transparent;
-            transition: all 0.2s ease;
-        }
-
-        .tab-item.active {
-            color: var(--accent-cyan);
-            border-bottom-color: var(--accent-cyan);
-        }
-
-        .dossier-box {
-            background: var(--surface-color);
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
-            padding: 2rem;
-            font-size: 0.95rem;
-            line-height: 1.8;
-            color: #cbd5e1;
-        }
-
-        .verdict-badge {
-            display: inline-block;
+        .metric-badge.warn {
             background: rgba(239, 68, 68, 0.15);
-            border: 1px solid var(--crimson);
-            color: #fca5a5;
-            padding: 4px 12px;
-            border-radius: 6px;
-            font-weight: 700;
-            font-size: 0.85rem;
-            margin-bottom: 1rem;
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
         }
 
-        /* Mobile Responsive */
+        .metric-badge.amber {
+            background: rgba(245, 158, 11, 0.15);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .metric-badge.cyan {
+            background: rgba(56, 189, 248, 0.15);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+
+        .metric-value-row {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+        }
+
+        .metric-number {
+            font-size: 1.85rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+        }
+
+        .metric-status {
+            font-size: 0.88rem;
+            font-weight: 700;
+        }
+
+        .metric-context {
+            font-size: 0.74rem;
+            color: #94a3b8;
+            margin-top: 3px;
+            line-height: 1.35;
+        }
+
+        .metric-cta {
+            margin-top: 9px;
+            font-size: 0.66rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: color 0.2s ease, transform 0.2s ease;
+        }
+
+        .metric-tile.tl-metric-bar:hover .metric-cta {
+            color: #38bdf8;
+            transform: translateX(3px);
+        }
+
+        /* Result Tabs (Streamlit stTabs for Dossiers) */
+        .dossier-panel {
+            background: rgba(15, 23, 42, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 14px;
+            padding: 1.75rem;
+            margin-top: 1rem;
+        }
+
+        .claim-card {
+            background: rgba(239, 68, 68, 0.05);
+            border-left: 3.5px solid #ef4444;
+            padding: 14px 16px;
+            border-radius: 0 10px 10px 0;
+            margin-bottom: 12px;
+            border-top: 1px solid rgba(239, 68, 68, 0.1);
+            border-right: 1px solid rgba(239, 68, 68, 0.1);
+            border-bottom: 1px solid rgba(239, 68, 68, 0.1);
+        }
+
+        .reality-card {
+            background: rgba(16, 185, 129, 0.05);
+            border-left: 3.5px solid #10b981;
+            padding: 14px 16px;
+            border-radius: 0 10px 10px 0;
+            margin-bottom: 16px;
+            border-top: 1px solid rgba(16, 185, 129, 0.1);
+            border-right: 1px solid rgba(16, 185, 129, 0.1);
+            border-bottom: 1px solid rgba(16, 185, 129, 0.1);
+        }
+
+        .timeline-card {
+            position: relative;
+            padding-left: 28px;
+            margin-bottom: 20px;
+            border-left: 2px solid rgba(56, 189, 248, 0.35);
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -6.5px;
+            top: 4px;
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: #38bdf8;
+            box-shadow: 0 0 10px #38bdf8;
+        }
+
+        .timeline-phase {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #38bdf8;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 3px;
+        }
+
+        .timeline-platform {
+            display: inline-block;
+            background: rgba(99, 102, 241, 0.14);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            color: #a5b4fc;
+            padding: 2px 10px;
+            border-radius: 6px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .timeline-body {
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 12px;
+            padding: 14px 16px;
+            backdrop-filter: blur(8px);
+        }
+
         @media (max-width: 900px) {
-            body { flex-direction: column; }
-            .sidebar { width: 100%; height: auto; position: static; }
-            .main-content { padding: 2rem 1.5rem; }
-            .presets-grid, .metrics-grid { grid-template-columns: 1fr; }
+            html, body { flex-direction: column; }
+            .sidebar { width: 100%; height: auto; position: static; border-right: none; border-bottom: 1px solid rgba(250, 250, 250, 0.1); }
+            .block-container { padding: 1.5rem 1rem; }
+            .preset-grid, .input-split, .metric-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
 
-    <!-- Sidebar -->
+    <!-- Streamlit Sidebar -->
     <aside class="sidebar">
-        <div class="sidebar-title">
-            <span>⚙️</span> Engine Settings
-        </div>
+        <h3>⚙️ Engine Settings</h3>
 
-        <div class="sidebar-section">
-            <h4>Intelligence Model Tier</h4>
-            <select class="select-box">
-                <option>Gemini 2.5 Flash (Neural Default)</option>
-                <option>Gemini 1.5 Pro (Deep Forensics)</option>
+        <div>
+            <label class="st-label">Model Tier</label>
+            <select class="st-select">
+                <option>gemini-2.5-flash</option>
+                <option>gemini-1.5-pro</option>
+                <option>gemini-1.5-flash</option>
             </select>
+        </div>
 
-            <div class="toggle-row">
+        <div style="margin-top: 0.5rem;">
+            <div class="st-toggle">
                 <span>Google Search Grounding</span>
-                <input type="checkbox" checked>
+                <label class="switch">
+                    <input type="checkbox" checked>
+                    <span class="slider"></span>
+                </label>
             </div>
-            <div class="toggle-row">
+            <div class="st-toggle">
                 <span>Visual Artifact Scanning</span>
-                <input type="checkbox" checked>
+                <label class="switch">
+                    <input type="checkbox" checked>
+                    <span class="slider"></span>
+                </label>
             </div>
         </div>
 
-        <div class="sidebar-section">
-            <h4>Live Incident Stream</h4>
-            <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: #64748b; line-height: 1.6;">
-                [14:48:12] Pipeline Initialized<br>
-                [14:50:04] Search Grounding Active<br>
-                [14:52:19] Neural Failsafe Ready<br>
-                [14:56:01] Forensic Engine Nominal
-            </div>
-        </div>
+        <div class="sidebar-divider"></div>
 
-        <div style="margin-top: auto; font-size: 0.75rem; color: #475569; text-align: center;">
-            TruthLens Intelligence v2.4<br>Defense Against Synthetic Realities
+        <h3>🛡️ System Capabilities</h3>
+        <ul class="sidebar-list">
+            <li>• <strong>Multimodal:</strong> Text + Images + Voice Notes & Audio</li>
+            <li>• <strong>Voice Note Auditor:</strong> AI Voice Clones & Speech Forensics</li>
+            <li>• <strong>Live Scraper:</strong> Direct Article & URL Ingestion</li>
+            <li>• <strong>Timeline Engine:</strong> Narrative Propagation Lifecycle</li>
+            <li>• <strong>Visual AI:</strong> Deepfake & Generative Artifact Detector</li>
+            <li>• <strong>Exhibition Dossier:</strong> Publication-Grade PDF Case Study</li>
+            <li>• <strong>Active Engine:</strong> <code>gemini-2.5-flash</code></li>
+        </ul>
+
+        <div class="sidebar-divider"></div>
+        <div style="font-size: 0.76rem; color: #64748b; margin-top: auto;">
+            TruthLens 3.4 • Science Exhibition Case Study Platform
         </div>
     </aside>
 
-    <!-- Main Content -->
-    <main class="main-content">
-        <div class="brand-header">
-            <div class="radar-tag">
-                <span class="radar-ping"></span>
-                Threat Defense Grid Active
+    <!-- Streamlit Main Block Container -->
+    <main class="block-container">
+        
+        <!-- Header & Hero -->
+        <div class="radar-tag">
+            <span class="radar-dot"></span>
+            MULTIMODAL FORENSIC RADAR ONLINE
+        </div>
+        <h1 class="brand-title">🔎 TruthLens Intelligence</h1>
+        <p class="brand-subtitle">
+            Multimodal news verification, narrative propagation timelines, visual deepfake forensics, and exhibition-ready case study dossiers.
+        </p>
+
+        <!-- Preset Panel -->
+        <div class="st-key-preset_panel">
+            <div class="preset-section-title">⚡ Interactive Demo Presets</div>
+            <div class="preset-caption">One click fills the matching text, video, image, audio, or article URL slot.</div>
+            
+            <div class="preset-grid">
+                <button class="preset-btn" onclick="applyPreset('video')">🌊 Recycled Video</button>
+                <button class="preset-btn" onclick="applyPreset('circular')">📜 Fake Circular (PIB)</button>
+                <button class="preset-btn" onclick="applyPreset('audio')">🎙️ Viral Voice Note (Hindi)</button>
             </div>
-            <h1 class="brand-title">🔎 TruthLens Intelligence</h1>
-            <p class="brand-subtitle">
-                Multimodal news verification, narrative propagation timelines, visual deepfake forensics, and exhibition-ready case study dossiers.
-            </p>
-        </div>
+            <div class="preset-grid">
+                <button class="preset-btn" onclick="applyPreset('image')">🏙️ Midjourney Fabricated</button>
+                <button class="preset-btn" onclick="applyPreset('article')">🌐 Ingest Article (The Onion)</button>
+                <button class="preset-btn" onclick="applyPreset('science')">🔬 Scientific Hoax</button>
+            </div>
 
-        <!-- Presets -->
-        <div class="presets-card">
-            <div class="presets-title">⚡ Interactive Demo Presets</div>
-            <p style="color: var(--text-muted); font-size: 0.82rem;">One click loads the claim into the analysis terminal.</p>
-            <div class="presets-grid">
-                <button class="preset-btn" onclick="loadPreset('🌊 Recycled Video: 2011 Japan Tsunami footage misattributed to modern coastal storms in Asia.')">🌊 Recycled Video</button>
-                <button class="preset-btn" onclick="loadPreset('📜 Fake Circular: Purported Ministry of Finance memo claiming mandatory pension deductions.')">📜 Fake Circular (PIB)</button>
-                <button class="preset-btn" onclick="loadPreset('🗣️ Voice Clone: Synthetic audio alleging emergency currency demonetization.')">🗣️ Voice Clone</button>
-                <button class="preset-btn" onclick="loadPreset('🏙️ Midjourney Fabricated Riot: AI synthetic photography of burning European capital city.')">🏙️ Midjourney Fabricated</button>
-                <button class="preset-btn" onclick="loadPreset('🌐 Viral Phishing Scheme: Impersonation portal offering fictitious free electricity subsidies.')">🌐 Viral Phishing Scheme</button>
-                <button class="preset-btn" onclick="loadPreset('👤 Synthetic Persona: Jack Ma reported replaced with a government double or lookalike.')">👤 Synthetic Persona</button>
+            <div id="loadedChip" class="preset-loaded-chip" style="display: none;">
+                <span id="chipText">Preset loaded</span>
+                <code>Forensic Slot Armed</code>
             </div>
         </div>
 
-        <!-- Ingest Box -->
-        <div class="ingest-card">
-            <h3>📝 Investigate Claim, Media or Narrative</h3>
-            <textarea id="claimInput" class="textarea-box" placeholder="Enter headline, rumor text, or narrative to evaluate across live search grounding and neural verification..."></textarea>
-            <button class="btn-analyze" onclick="triggerAnalysis()">⚡ Run Deep Forensic Analysis</button>
+        <!-- Input Tabs -->
+        <div class="stTabs">
+            <div class="tab-nav">
+                <button class="tab-btn active" onclick="setMode(0)">📝 Text, Image & Video Investigation</button>
+                <button class="tab-btn" onclick="setMode(1)">🔗 Direct Article URL Scraper</button>
+                <button class="tab-btn" onclick="setMode(2)">🎙️ Viral Voice Note & Audio Auditor</button>
+            </div>
+
+            <div class="input-split">
+                <div>
+                    <label class="st-label">Submit news claim, headline, or purported context:</label>
+                    <textarea id="mainClaimArea" class="st-textarea" placeholder="Paste breaking claim, unverified social media text, WhatsApp forward, or rumor thread here..."></textarea>
+                </div>
+                <div>
+                    <label class="st-label">Multimodal Forensic Attachments</label>
+                    <div class="upload-card">
+                        <span>🖼️ Drag and drop lead photograph / infographic</span>
+                        <span style="font-size: 0.72rem; color: #64748b;">JPG, PNG, WEBP up to 200MB</span>
+                    </div>
+                    <div class="upload-card">
+                        <span>🎥 Attach suspicious video clip</span>
+                        <span style="font-size: 0.72rem; color: #64748b;">MP4, MOV, MKV up to 500MB</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Primary Action Button -->
+            <button class="stButtonPrimary" onclick="runForensics()">
+                <span>⚡ Run Multimodal Forensic Verification</span>
+            </button>
         </div>
 
-        <!-- Briefing Results -->
-        <div id="resultsAnchor" class="results-section">
-            <div class="section-header">
+        <!-- Results Section Anchor -->
+        <div id="tl-results-anchor" style="padding-top: 1rem;">
+            <div class="briefing-header">
                 <h3>📊 Executive Forensic Briefing</h3>
-                <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--accent-cyan);">DOSSIER ID: #TL-84920</span>
+                <a href="#dossier" class="btn-dossier">⬇️ Jump to Full Dossier</a>
             </div>
 
-            <div class="metrics-grid">
-                <div class="metric-tile tile-fact">
-                    <div class="metric-kicker">01 // Forensic Classification</div>
-                    <div class="metric-headline" style="color: var(--crimson);">FABRICATED</div>
-                    <div class="metric-sub">Factuality Score: 12/100 (High Deception Risk)</div>
+            <!-- Metric Tiles (Exact 3-column Grid) -->
+            <div class="metric-grid">
+                
+                <!-- Tile 1 -->
+                <div class="metric-tile tl-metric-bar" onclick="selectDossierTab(0)">
+                    <div class="metric-header">
+                        <span class="metric-kicker">01 // Forensic Classification</span>
+                        <span class="metric-badge warn">FABRICATED</span>
+                    </div>
+                    <div class="metric-value-row">
+                        <span class="metric-number" style="color: #ef4444;">12<span style="font-size: 1.1rem; color: #64748b;">/100</span></span>
+                        <span class="metric-status" style="color: #ef4444;">Critical Risk</span>
+                    </div>
+                    <div class="metric-context">Cross-verification contradicts purported claims across official sources.</div>
+                    <div class="metric-cta">Examine Claim vs Reality →</div>
                 </div>
-                <div class="metric-tile tile-influence">
-                    <div class="metric-kicker">02 // Influence & Velocity</div>
-                    <div class="metric-headline" style="color: var(--amber);">COORDINATED</div>
-                    <div class="metric-sub">Bot Amplification Detected across 3 Channels</div>
+
+                <!-- Tile 2 -->
+                <div class="metric-tile tl-metric-bar" onclick="selectDossierTab(1)">
+                    <div class="metric-header">
+                        <span class="metric-kicker">02 // Narrative Velocity</span>
+                        <span class="metric-badge amber">HIGH VELOCITY</span>
+                    </div>
+                    <div class="metric-value-row">
+                        <span class="metric-number" style="color: #f59e0b;">84<span style="font-size: 1.1rem; color: #64748b;">%</span></span>
+                        <span class="metric-status" style="color: #f59e0b;">Coordinated Surge</span>
+                    </div>
+                    <div class="metric-context">Rapid spread observed across anonymous and closed messaging networks.</div>
+                    <div class="metric-cta">View Propagation Lifecycle →</div>
                 </div>
-                <div class="metric-tile tile-origin">
-                    <div class="metric-kicker">03 // Ground Truth Origin</div>
-                    <div class="metric-headline" style="color: var(--accent-cyan);">SYNTHETIC</div>
-                    <div class="metric-sub">Origin: Recycled Historical Media + AI Upscale</div>
+
+                <!-- Tile 3 -->
+                <div class="metric-tile tl-metric-bar" onclick="selectDossierTab(2)">
+                    <div class="metric-header">
+                        <span class="metric-kicker">03 // Ground Truth Origin</span>
+                        <span class="metric-badge cyan">MISATTRIBUTED</span>
+                    </div>
+                    <div class="metric-value-row">
+                        <span class="metric-number" style="color: #38bdf8;">ARCHIVAL</span>
+                        <span class="metric-status" style="color: #38bdf8;">Recycled Asset</span>
+                    </div>
+                    <div class="metric-context">Original media traced back to historical incident from 2011.</div>
+                    <div class="metric-cta">Inspect Provenance Trail →</div>
+                </div>
+
+            </div>
+
+            <!-- Deep Dossier Tabs -->
+            <div id="dossier" class="dossier-panel">
+                <div class="tab-nav" style="margin-bottom: 1rem;">
+                    <button class="tab-btn active" id="tab0" onclick="selectDossierTab(0)">⚖️ Claim vs. Reality</button>
+                    <button class="tab-btn" id="tab1" onclick="selectDossierTab(1)">⏳ Narrative Lifecycle Timeline</button>
+                    <button class="tab-btn" id="tab2" onclick="selectDossierTab(2)">🔍 Search Grounding & Sources</button>
+                    <button class="tab-btn" id="tab3" onclick="selectDossierTab(3)">🧬 Visual & Speech Biometrics</button>
+                </div>
+
+                <div id="dossierContent">
+                    <div class="claim-card">
+                        <strong style="color: #ef4444; text-transform: uppercase; font-size: 0.78rem;">Reported Disinformation Claim</strong>
+                        <p style="margin-top: 4px; color: #e2e8f0; font-size: 0.92rem;">
+                            "BREAKING: Massive tsunami waves hit coastal nuclear power facilities following sudden offshore earthquake. Shocking footage captures sea walls breaching."
+                        </p>
+                    </div>
+                    <div class="reality-card">
+                        <strong style="color: #10b981; text-transform: uppercase; font-size: 0.78rem;">Ground Truth Verified Reality</strong>
+                        <p style="margin-top: 4px; color: #e2e8f0; font-size: 0.92rem;">
+                            No recent earthquake or tsunami event has struck coastal facilities. The video is authentic historical footage from the March 11, 2011 Tohoku tsunami in Miyako City, Japan, stripped of original metadata and maliciously recirculated.
+                        </p>
+                    </div>
                 </div>
             </div>
 
-            <!-- Tabs -->
-            <div class="tab-bar">
-                <div class="tab-item active" onclick="switchTab(0)">📋 Executive Summary</div>
-                <div class="tab-item" onclick="switchTab(1)">🔍 Verification Evidence</div>
-                <div class="tab-item" onclick="switchTab(2)">📈 Propagation Timeline</div>
-                <div class="tab-item" onclick="switchTab(3)">🛡️ Failsafe & Sources</div>
-            </div>
-
-            <div class="dossier-box" id="tabContent">
-                <div class="verdict-badge">CRITICAL WARNING: High Confidence Disinformation</div>
-                <p><strong>Primary Assessment:</strong> The ingested claim lacks grounding in credible official or journalistic documentation. Cross-referencing through Google Search Grounding and neural pattern matching reveals telltale indicators of synthetic recycling, coordinated emotional amplification, and synthetic narrative framing.</p>
-                <br>
-                <p><strong>Action Recommendation:</strong> Flag as unverified disinformation across internal trust and safety pipelines. Refrain from organic rebroadcasting.</p>
-            </div>
         </div>
+
     </main>
 
     <script>
-        function loadPreset(text) {
-            document.getElementById('claimInput').value = text;
-            window.scrollTo({ top: document.querySelector('.ingest-card').offsetTop - 40, behavior: 'smooth' });
+        const PRESETS = {
+            video: "BREAKING: Massive tsunami waves hit Japanese coastal nuclear plant after sudden 8.9 earthquake this morning. Shocking video footage shows water breaching 30-foot sea walls as sirens blare. Share immediately to warn family in Asia!",
+            circular: "URGENT CIRCULAR: Ministry of Education officially announces via Gazette Notification No. 442/Edu/2026 that all universities, colleges, and schools nationwide are ordered closed for 15 days due to severe emergency conditions.",
+            audio: "Viral Voice Note forwarding: 'Dhyan se suno bhaiyo, kal subah se naye 2000 ke note bhi band ho rahe hai aur bank accounts freeze ho rahe hai!'",
+            image: "Photographic evidence showing hyper-realistic military deployment in downtown Paris following sudden emergency decree.",
+            article: "https://theonion.com/bain-capital-acquires-tibetan-buddhism-for-35-million/",
+            science: "Scientists at CERN officially announce that the Large Hadron Collider opened a stable portal into an alternate quantum dimension during an experiment yesterday, proving the multiverse exists."
+        };
+
+        function applyPreset(key) {
+            const area = document.getElementById('mainClaimArea');
+            area.value = PRESETS[key];
+            const chip = document.getElementById('loadedChip');
+            const chipText = document.getElementById('chipText');
+            chip.style.display = 'flex';
+            chipText.innerHTML = `⚡ Preset Loaded: <strong>${key.toUpperCase()}</strong>`;
         }
 
-        function triggerAnalysis() {
-            const btn = document.querySelector('.btn-analyze');
-            const originalText = btn.innerText;
-            btn.innerText = "⏳ Interrogating Live Verification Matrix...";
-            btn.style.opacity = "0.7";
-            
-            setTimeout(() => {
-                btn.innerText = originalText;
-                btn.style.opacity = "1";
-                document.getElementById('resultsAnchor').scrollIntoView({ behavior: 'smooth' });
-            }, 800);
+        function setMode(mode) {
+            const btns = document.querySelectorAll('.stTabs .tab-btn');
+            btns.forEach((b, i) => b.classList.toggle('active', i === mode));
         }
 
-        function switchTab(index) {
-            const tabs = document.querySelectorAll('.tab-item');
-            tabs.forEach((t, i) => t.classList.toggle('active', i === index));
-            
-            const content = document.getElementById('tabContent');
-            if (index === 0) {
-                content.innerHTML = `<div class="verdict-badge">CRITICAL WARNING: High Confidence Disinformation</div>
-                <p><strong>Primary Assessment:</strong> The ingested claim lacks grounding in credible official or journalistic documentation. Cross-referencing through Google Search Grounding and neural pattern matching reveals telltale indicators of synthetic recycling, coordinated emotional amplification, and synthetic narrative framing.</p>
-                <br><p><strong>Action Recommendation:</strong> Flag as unverified disinformation across internal trust and safety pipelines.</p>`;
-            } else if (index === 1) {
-                content.innerHTML = `<h4 style="color: var(--accent-cyan); margin-bottom: 0.5rem;">🔍 Forensic Cross-Verification Matrix</h4>
-                <ul style="padding-left: 20px; line-height: 2;">
-                    <li><strong>Fact Check Registry:</strong> PIB Fact Check / Reuters / AP records contradict core statement.</li>
-                    <li><strong>Visual Forensic Analysis:</strong> Compression artifacts indicate multi-generational video re-encoding.</li>
-                    <li><strong>Audio Biometrics:</strong> Spectral continuity checks reveal phase discontinuities typical of voice cloning TTS models.</li>
-                </ul>`;
-            } else if (index === 2) {
-                content.innerHTML = `<h4 style="color: var(--accent-indigo); margin-bottom: 0.5rem;">📈 Narrative Propagation Architecture</h4>
-                <p>Narrative was initially seeded on anonymous image boards, transferred to coordinated messaging channels within 3 hours, and achieved algorithmic velocity through rage-baiting hashtag clusters.</p>`;
+        function runForensics() {
+            const anchor = document.getElementById('tl-results-anchor');
+            anchor.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function selectDossierTab(idx) {
+            document.querySelectorAll('#dossier .tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+            const content = document.getElementById('dossierContent');
+            if (idx === 0) {
+                content.innerHTML = `
+                    <div class="claim-card">
+                        <strong style="color: #ef4444; text-transform: uppercase; font-size: 0.78rem;">Reported Disinformation Claim</strong>
+                        <p style="margin-top: 4px; color: #e2e8f0; font-size: 0.92rem;">
+                            "BREAKING: Massive tsunami waves hit coastal nuclear power facilities following sudden offshore earthquake. Shocking footage captures sea walls breaching."
+                        </p>
+                    </div>
+                    <div class="reality-card">
+                        <strong style="color: #10b981; text-transform: uppercase; font-size: 0.78rem;">Ground Truth Verified Reality</strong>
+                        <p style="margin-top: 4px; color: #e2e8f0; font-size: 0.92rem;">
+                            No recent earthquake or tsunami event has struck coastal facilities. The video is authentic historical footage from the March 11, 2011 Tohoku tsunami in Miyako City, Japan, stripped of original metadata and maliciously recirculated.
+                        </p>
+                    </div>
+                `;
+            } else if (idx === 1) {
+                content.innerHTML = `
+                    <div class="timeline-card">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-phase">Phase 01: Initial Seeding</div>
+                        <span class="timeline-platform">Telegram Group (Unverified)</span>
+                        <div class="timeline-body">Video stripped of 2011 timestamp and shared with alarming panic audio commentary.</div>
+                    </div>
+                    <div class="timeline-card">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-phase">Phase 02: Cross-Platform Spillover</div>
+                        <span class="timeline-platform">X (Twitter) & TikTok</span>
+                        <div class="timeline-body">Algorithmically picked up under trending emergency hashtags with bot retweet velocity.</div>
+                    </div>
+                `;
+            } else if (idx === 2) {
+                content.innerHTML = `
+                    <div style="font-size: 0.9rem; line-height: 1.8; color: #cbd5e1;">
+                        <h4 style="color: #38bdf8; margin-bottom: 0.5rem;">🔍 Real-Time Google Search Grounding Corroboration</h4>
+                        <p><strong>Query:</strong> <code>tsunami hits nuclear plant offshore earthquake 2026</code></p>
+                        <p><strong>Grounding Result:</strong> Contradicted by Japan Meteorological Agency (JMA), International Atomic Energy Agency (IAEA), and Reuters World Wire.</p>
+                        <p style="margin-top: 8px;"><em>Failsafe Active: Multi-tier neural sanity cross-check verifies zero physical seismic anomalies registered on global USGS sensors.</em></p>
+                    </div>
+                `;
             } else {
-                content.innerHTML = `<h4 style="color: var(--emerald); margin-bottom: 0.5rem;">🛡️ Grounding Failsafes & Neural Heritage</h4>
-                <p>This verification dossier was generated utilizing Gemini multimodal inference integrated with real-time web retrieval. Failsafe 4: Results generated from internal neural knowledge undergo strict sanity calibration against known disinformation archetypes.</p>`;
+                content.innerHTML = `
+                    <div style="font-size: 0.9rem; line-height: 1.8; color: #cbd5e1;">
+                        <h4 style="color: #c084fc; margin-bottom: 0.5rem;">🧬 Multimodal Media Inspection</h4>
+                        <ul style="padding-left: 20px;">
+                            <li><strong>FFmpeg Frame Extraction:</strong> Standard H.264 video compression, but metadata creation date points to 2011 capture hardware.</li>
+                            <li><strong>Audio Spectrogram:</strong> Synthetic audio track added later; high background noise floor mismatch with authentic coastal telemetry.</li>
+                        </ul>
+                    </div>
+                `;
             }
         }
     </script>
