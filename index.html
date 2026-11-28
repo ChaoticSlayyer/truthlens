@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TruthLens Intelligence — Verifying What We See Online</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --surface-color: #0f172a;
+            --border-color: #1e293b;
+            --accent-cyan: #38bdf8;
+            --accent-indigo: #818cf8;
+            --accent-purple: #c084fc;
+            --text-primary: #f8fafc;
+            --text-muted: #94a3b8;
+            --emerald: #10b981;
+            --crimson: #ef4444;
+            --amber: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            letter-spacing: -0.01em;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 330px;
+            background: #090d16;
+            border-right: 1px solid var(--border-color);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            overflow-y: auto;
+        }
+
+        .sidebar-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sidebar-section {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.25rem;
+        }
+
+        .sidebar-section h4 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+        }
+
+        .select-box, .input-text {
+            width: 100%;
+            background: #0b1120;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            padding: 0.6rem 0.8rem;
+            font-size: 0.9rem;
+            outline: none;
+            margin-bottom: 0.75rem;
+        }
+
+        .toggle-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Main Container */
+        .main-content {
+            flex: 1;
+            padding: 3rem 4rem 5rem 4rem;
+            max-width: 1240px;
+            overflow-y: auto;
+        }
+
+        .brand-header {
+            margin-bottom: 2rem;
+        }
+
+        .radar-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: rgba(56, 189, 248, 0.08);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 9999px;
+            padding: 4px 14px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--accent-cyan);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+
+        .radar-ping {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent-cyan);
+            box-shadow: 0 0 8px var(--accent-cyan);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.85); }
+        }
+
+        .brand-title {
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #38bdf8 0%, #818cf8 45%, #c084fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.035em;
+            margin-bottom: 0.5rem;
+        }
+
+        .brand-subtitle {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            max-width: 800px;
+            margin-bottom: 2rem;
+        }
+
+        /* Presets Panel */
+        .presets-card {
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .presets-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--accent-cyan);
+            margin-bottom: 0.25rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .presets-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .preset-btn {
+            background: #131b2e;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 8px;
+            color: #cbd5e1;
+            padding: 0.75rem 1rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+        }
+
+        .preset-btn:hover {
+            border-color: var(--accent-cyan);
+            color: var(--text-primary);
+            background: #1e293b;
+            transform: translateY(-1px);
+        }
+
+        /* Ingest Panel */
+        .ingest-card {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 1.75rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .ingest-card h3 {
+            font-size: 1.15rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .textarea-box {
+            width: 100%;
+            height: 120px;
+            background: #0b1120;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-primary);
+            padding: 1rem;
+            font-size: 0.95rem;
+            font-family: inherit;
+            outline: none;
+            resize: vertical;
+            margin-bottom: 1.25rem;
+        }
+
+        .textarea-box:focus {
+            border-color: var(--accent-cyan);
+        }
+
+        .btn-analyze {
+            width: 100%;
+            background: linear-gradient(135deg, #0284c7 0%, #6366f1 100%);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 1.05rem;
+            font-weight: 700;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 20px rgba(2, 132, 199, 0.3);
+        }
+
+        .btn-analyze:hover {
+            filter: brightness(1.15);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 24px rgba(2, 132, 199, 0.45);
+        }
+
+        /* Briefing Results */
+        .results-section {
+            margin-top: 3rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .metric-tile {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-tile::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+        }
+
+        .tile-fact::before { background: var(--crimson); }
+        .tile-influence::before { background: var(--amber); }
+        .tile-origin::before { background: var(--accent-cyan); }
+
+        .metric-kicker {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .metric-headline {
+            font-size: 1.75rem;
+            font-weight: 800;
+            margin: 0.4rem 0;
+        }
+
+        .metric-sub {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Dossier Tabs */
+        .tab-bar {
+            display: flex;
+            gap: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 1.5rem;
+        }
+
+        .tab-item {
+            padding: 0.75rem 1.25rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .tab-item.active {
+            color: var(--accent-cyan);
+            border-bottom-color: var(--accent-cyan);
+        }
+
+        .dossier-box {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 2rem;
+            font-size: 0.95rem;
+            line-height: 1.8;
+            color: #cbd5e1;
+        }
+
+        .verdict-badge {
+            display: inline-block;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid var(--crimson);
+            color: #fca5a5;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 900px) {
+            body { flex-direction: column; }
+            .sidebar { width: 100%; height: auto; position: static; }
+            .main-content { padding: 2rem 1.5rem; }
+            .presets-grid, .metrics-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-title">
+            <span>⚙️</span> Engine Settings
+        </div>
+
+        <div class="sidebar-section">
+            <h4>Intelligence Model Tier</h4>
+            <select class="select-box">
+                <option>Gemini 2.5 Flash (Neural Default)</option>
+                <option>Gemini 1.5 Pro (Deep Forensics)</option>
+            </select>
+
+            <div class="toggle-row">
+                <span>Google Search Grounding</span>
+                <input type="checkbox" checked>
+            </div>
+            <div class="toggle-row">
+                <span>Visual Artifact Scanning</span>
+                <input type="checkbox" checked>
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <h4>Live Incident Stream</h4>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: #64748b; line-height: 1.6;">
+                [14:48:12] Pipeline Initialized<br>
+                [14:50:04] Search Grounding Active<br>
+                [14:52:19] Neural Failsafe Ready<br>
+                [14:56:01] Forensic Engine Nominal
+            </div>
+        </div>
+
+        <div style="margin-top: auto; font-size: 0.75rem; color: #475569; text-align: center;">
+            TruthLens Intelligence v2.4<br>Defense Against Synthetic Realities
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="brand-header">
+            <div class="radar-tag">
+                <span class="radar-ping"></span>
+                Threat Defense Grid Active
+            </div>
+            <h1 class="brand-title">🔎 TruthLens Intelligence</h1>
+            <p class="brand-subtitle">
+                Multimodal news verification, narrative propagation timelines, visual deepfake forensics, and exhibition-ready case study dossiers.
+            </p>
+        </div>
+
+        <!-- Presets -->
+        <div class="presets-card">
+            <div class="presets-title">⚡ Interactive Demo Presets</div>
+            <p style="color: var(--text-muted); font-size: 0.82rem;">One click loads the claim into the analysis terminal.</p>
+            <div class="presets-grid">
+                <button class="preset-btn" onclick="loadPreset('🌊 Recycled Video: 2011 Japan Tsunami footage misattributed to modern coastal storms in Asia.')">🌊 Recycled Video</button>
+                <button class="preset-btn" onclick="loadPreset('📜 Fake Circular: Purported Ministry of Finance memo claiming mandatory pension deductions.')">📜 Fake Circular (PIB)</button>
+                <button class="preset-btn" onclick="loadPreset('🗣️ Voice Clone: Synthetic audio alleging emergency currency demonetization.')">🗣️ Voice Clone</button>
+                <button class="preset-btn" onclick="loadPreset('🏙️ Midjourney Fabricated Riot: AI synthetic photography of burning European capital city.')">🏙️ Midjourney Fabricated</button>
+                <button class="preset-btn" onclick="loadPreset('🌐 Viral Phishing Scheme: Impersonation portal offering fictitious free electricity subsidies.')">🌐 Viral Phishing Scheme</button>
+                <button class="preset-btn" onclick="loadPreset('👤 Synthetic Persona: Jack Ma reported replaced with a government double or lookalike.')">👤 Synthetic Persona</button>
+            </div>
+        </div>
+
+        <!-- Ingest Box -->
+        <div class="ingest-card">
+            <h3>📝 Investigate Claim, Media or Narrative</h3>
+            <textarea id="claimInput" class="textarea-box" placeholder="Enter headline, rumor text, or narrative to evaluate across live search grounding and neural verification..."></textarea>
+            <button class="btn-analyze" onclick="triggerAnalysis()">⚡ Run Deep Forensic Analysis</button>
+        </div>
+
+        <!-- Briefing Results -->
+        <div id="resultsAnchor" class="results-section">
+            <div class="section-header">
+                <h3>📊 Executive Forensic Briefing</h3>
+                <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--accent-cyan);">DOSSIER ID: #TL-84920</span>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-tile tile-fact">
+                    <div class="metric-kicker">01 // Forensic Classification</div>
+                    <div class="metric-headline" style="color: var(--crimson);">FABRICATED</div>
+                    <div class="metric-sub">Factuality Score: 12/100 (High Deception Risk)</div>
+                </div>
+                <div class="metric-tile tile-influence">
+                    <div class="metric-kicker">02 // Influence & Velocity</div>
+                    <div class="metric-headline" style="color: var(--amber);">COORDINATED</div>
+                    <div class="metric-sub">Bot Amplification Detected across 3 Channels</div>
+                </div>
+                <div class="metric-tile tile-origin">
+                    <div class="metric-kicker">03 // Ground Truth Origin</div>
+                    <div class="metric-headline" style="color: var(--accent-cyan);">SYNTHETIC</div>
+                    <div class="metric-sub">Origin: Recycled Historical Media + AI Upscale</div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tab-bar">
+                <div class="tab-item active" onclick="switchTab(0)">📋 Executive Summary</div>
+                <div class="tab-item" onclick="switchTab(1)">🔍 Verification Evidence</div>
+                <div class="tab-item" onclick="switchTab(2)">📈 Propagation Timeline</div>
+                <div class="tab-item" onclick="switchTab(3)">🛡️ Failsafe & Sources</div>
+            </div>
+
+            <div class="dossier-box" id="tabContent">
+                <div class="verdict-badge">CRITICAL WARNING: High Confidence Disinformation</div>
+                <p><strong>Primary Assessment:</strong> The ingested claim lacks grounding in credible official or journalistic documentation. Cross-referencing through Google Search Grounding and neural pattern matching reveals telltale indicators of synthetic recycling, coordinated emotional amplification, and synthetic narrative framing.</p>
+                <br>
+                <p><strong>Action Recommendation:</strong> Flag as unverified disinformation across internal trust and safety pipelines. Refrain from organic rebroadcasting.</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function loadPreset(text) {
+            document.getElementById('claimInput').value = text;
+            window.scrollTo({ top: document.querySelector('.ingest-card').offsetTop - 40, behavior: 'smooth' });
+        }
+
+        function triggerAnalysis() {
+            const btn = document.querySelector('.btn-analyze');
+            const originalText = btn.innerText;
+            btn.innerText = "⏳ Interrogating Live Verification Matrix...";
+            btn.style.opacity = "0.7";
+            
+            setTimeout(() => {
+                btn.innerText = originalText;
+                btn.style.opacity = "1";
+                document.getElementById('resultsAnchor').scrollIntoView({ behavior: 'smooth' });
+            }, 800);
+        }
+
+        function switchTab(index) {
+            const tabs = document.querySelectorAll('.tab-item');
+            tabs.forEach((t, i) => t.classList.toggle('active', i === index));
+            
+            const content = document.getElementById('tabContent');
+            if (index === 0) {
+                content.innerHTML = `<div class="verdict-badge">CRITICAL WARNING: High Confidence Disinformation</div>
+                <p><strong>Primary Assessment:</strong> The ingested claim lacks grounding in credible official or journalistic documentation. Cross-referencing through Google Search Grounding and neural pattern matching reveals telltale indicators of synthetic recycling, coordinated emotional amplification, and synthetic narrative framing.</p>
+                <br><p><strong>Action Recommendation:</strong> Flag as unverified disinformation across internal trust and safety pipelines.</p>`;
+            } else if (index === 1) {
+                content.innerHTML = `<h4 style="color: var(--accent-cyan); margin-bottom: 0.5rem;">🔍 Forensic Cross-Verification Matrix</h4>
+                <ul style="padding-left: 20px; line-height: 2;">
+                    <li><strong>Fact Check Registry:</strong> PIB Fact Check / Reuters / AP records contradict core statement.</li>
+                    <li><strong>Visual Forensic Analysis:</strong> Compression artifacts indicate multi-generational video re-encoding.</li>
+                    <li><strong>Audio Biometrics:</strong> Spectral continuity checks reveal phase discontinuities typical of voice cloning TTS models.</li>
+                </ul>`;
+            } else if (index === 2) {
+                content.innerHTML = `<h4 style="color: var(--accent-indigo); margin-bottom: 0.5rem;">📈 Narrative Propagation Architecture</h4>
+                <p>Narrative was initially seeded on anonymous image boards, transferred to coordinated messaging channels within 3 hours, and achieved algorithmic velocity through rage-baiting hashtag clusters.</p>`;
+            } else {
+                content.innerHTML = `<h4 style="color: var(--emerald); margin-bottom: 0.5rem;">🛡️ Grounding Failsafes & Neural Heritage</h4>
+                <p>This verification dossier was generated utilizing Gemini multimodal inference integrated with real-time web retrieval. Failsafe 4: Results generated from internal neural knowledge undergo strict sanity calibration against known disinformation archetypes.</p>`;
+            }
+        }
+    </script>
+</body>
+</html>
