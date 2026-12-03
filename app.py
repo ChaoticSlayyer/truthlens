@@ -3202,11 +3202,11 @@ if result:
     # EXECUTIVE SUMMARY CARDS (HERO METRICS - 5 PILLARS)
     # ---------------------------------------------------------
     st.markdown('<div id="tl-results-anchor"></div>', unsafe_allow_html=True)
-    col_brief_title, col_actions = st.columns([1.8, 1.4])
+    col_brief_title, col_actions = st.columns([1.4, 1.8])
     with col_brief_title:
         st.markdown("### 📊 Executive Forensic Briefing")
     with col_actions:
-        col_act1, col_act2 = st.columns(2)
+        col_act1, col_act2, col_act3 = st.columns(3)
         with col_act1:
             st.download_button(
                 "📄 Dossier (PDF)",
@@ -3218,8 +3218,54 @@ if result:
         with col_act2:
             st.markdown(
                 '<a class="tl-jump-btn" href="#tl-debunk-card" data-tl-scroll-target="tl-debunk-card">'
-                "💬 Scroll to Debunk Card</a>",
+                "💬 Debunk Card</a>",
                 unsafe_allow_html=True,
+            )
+        with col_act3:
+            _speech_summary = (
+                f"TruthLens 6 Forensic Scores. "
+                f"1, Factuality: {fact.get('verdict', 'Unknown')}, {fact.get('confidence', 0)} percent. "
+                f"2, Influence: {psy.get('verdict', 'Unknown')}, {psy.get('confidence', 0)} percent. "
+                f"3, Origin: {truth.get('distortion_mechanism', 'Analyzed')}. "
+                f"4, Voice Forensics: {audio_forensics.get('verdict', 'No audio')}, {audio_forensics.get('confidence', 0)} percent. "
+                f"5, Visual Forensics: {visual.get('verdict', 'No visual')}, {visual.get('confidence', 0)} percent. "
+                f"6, Propagation: {timeline.get('velocity', 'Tracked')}."
+            )
+            _speech_json = json.dumps(_speech_summary)
+            components.html(
+                f"""
+                <button id="tl-speak-btn" onclick="tlToggleSpeak()" style="
+                    width: 100%; height: 39px; border-radius: 10px;
+                    background: rgba(56, 189, 248, 0.12);
+                    border: 1px solid rgba(56, 189, 248, 0.4);
+                    color: #38bdf8; font-family: 'Plus Jakarta Sans', sans-serif;
+                    font-size: 13px; font-weight: 700; cursor: pointer;
+                    display: flex; align-items: center; justify-content: center; gap: 6px;">
+                    🔊 Speak 6 Scores
+                </button>
+                <script>
+                    const tlText = {_speech_json};
+                    function tlToggleSpeak() {{
+                        const btn = document.getElementById('tl-speak-btn');
+                        if (!('speechSynthesis' in window)) {{
+                            btn.innerText = '🔇 No TTS';
+                            return;
+                        }}
+                        if (window.speechSynthesis.speaking) {{
+                            window.speechSynthesis.cancel();
+                            btn.innerText = '🔊 Speak 6 Scores';
+                            return;
+                        }}
+                        const utter = new SpeechSynthesisUtterance(tlText);
+                        utter.rate = 1.02;
+                        utter.onend = () => {{ btn.innerText = '🔊 Speak 6 Scores'; }};
+                        utter.onerror = () => {{ btn.innerText = '🔊 Speak 6 Scores'; }};
+                        btn.innerText = '⏹️ Stop Audio';
+                        window.speechSynthesis.speak(utter);
+                    }}
+                </script>
+                """,
+                height=44,
             )
 
     # ---------------------------------------------------------
